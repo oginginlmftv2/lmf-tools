@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>タイラントツール | LMF相性検索ツール</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="logo">LMF <span>相性検索ツール</span></a>
+    <nav>
+      <a href="aisyoukennsaku.html">初心者</a>
+      <a href="hoken-kennsaku.html">もっと</a>
+      <a href="tyrant-kennsaku.html">タイラント</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+    <a href="aisyoukennsaku.html" style="padding:7px 14px;background:#fff;color:#f0a500;border:1.5px solid #f0a500;border-radius:20px;font-size:13px;font-weight:bold;text-decoration:none;">🔍 初心者相性検索</a>
+    <a href="hoken-kennsaku.html" style="padding:7px 14px;background:#fff;color:#f0a500;border:1.5px solid #f0a500;border-radius:20px;font-size:13px;font-weight:bold;text-decoration:none;">🧩 もっと相性検索</a>
+    <span style="padding:7px 14px;background:#f0a500;color:#fff;border-radius:20px;font-size:13px;font-weight:bold;">👑 タイラントツール</span>
+  </div>
+  <h1 class="page-title">👑 タイラントツール</h1>
+
+  <div class="section">
+    <div class="note-box">
+      親・祖父母6枠の血統を指定すると、育成におすすめの子血統ランキングを表示します。親構成が決まっているときに活用してください。
+    </div>
+
+    <div class="section-title" style="margin-bottom:8px;">
+      親・祖父母を指定（全枠必須）
+      <button class="reset-btn" onclick="resetSlots()">リセット</button>
+    </div>
+
+    <div class="parent-row-label">父親側</div>
+    <div class="fixed-grid">
+      <div>
+        <div class="fixed-col-label">父</div>
+        <select id="sel_f" class="slot-select" onchange="highlightFixed(this)"><option value="">選択してください</option></select>
+      </div>
+      <div>
+        <div class="fixed-col-label">父祖父</div>
+        <select id="sel_ff" class="slot-select" onchange="highlightFixed(this)"><option value="">選択してください</option></select>
+      </div>
+      <div>
+        <div class="fixed-col-label">父祖母</div>
+        <select id="sel_fm" class="slot-select" onchange="highlightFixed(this)"><option value="">選択してください</option></select>
+      </div>
+    </div>
+
+    <div class="parent-row-label">母親側</div>
+    <div class="fixed-grid">
+      <div>
+        <div class="fixed-col-label">母</div>
+        <select id="sel_m" class="slot-select" onchange="highlightFixed(this)"><option value="">選択してください</option></select>
+      </div>
+      <div>
+        <div class="fixed-col-label">母祖父</div>
+        <select id="sel_mf" class="slot-select" onchange="highlightFixed(this)"><option value="">選択してください</option></select>
+      </div>
+      <div>
+        <div class="fixed-col-label">母祖母</div>
+        <select id="sel_mm" class="slot-select" onchange="highlightFixed(this)"><option value="">選択してください</option></select>
+      </div>
+    </div>
+
+    <div class="bonus-section">
+      <div class="section-title" style="margin-bottom:10px;">共通秘伝・加算値（任意）</div>
+      <div class="bonus-row">
+        <span class="bonus-label">共通秘伝III<span class="bonus-note">×12.5</span></span>
+        <div class="bonus-counter">
+          <button class="cnt-btn big" onclick="adjustBonus('s3',-5)">−5</button>
+          <button class="cnt-btn" onclick="adjustBonus('s3',-1)">−</button>
+          <span class="cnt-val" id="val-s3">0</span>
+          <button class="cnt-btn" onclick="adjustBonus('s3',1)">＋</button>
+          <button class="cnt-btn big" onclick="adjustBonus('s3',5)">＋5</button>
+        </div>
+        <span class="bonus-note" id="note-s3"></span>
+      </div>
+      <div class="bonus-row">
+        <span class="bonus-label">共通秘伝II<span class="bonus-note">×5</span></span>
+        <div class="bonus-counter">
+          <button class="cnt-btn big" onclick="adjustBonus('s2',-5)">−5</button>
+          <button class="cnt-btn" onclick="adjustBonus('s2',-1)">−</button>
+          <span class="cnt-val" id="val-s2">0</span>
+          <button class="cnt-btn" onclick="adjustBonus('s2',1)">＋</button>
+          <button class="cnt-btn big" onclick="adjustBonus('s2',5)">＋5</button>
+        </div>
+        <span class="bonus-note" id="note-s2"></span>
+      </div>
+      <div class="bonus-row">
+        <span class="bonus-label">ノーブル星数<span class="bonus-note">(★0〜36)</span></span>
+        <div class="bonus-counter">
+          <button class="cnt-btn big" onclick="adjustBonus('noble',-5)">−5</button>
+          <button class="cnt-btn" onclick="adjustBonus('noble',-1)">−</button>
+          <span class="cnt-val" id="val-noble">0</span>
+          <button class="cnt-btn" onclick="adjustBonus('noble',1)">＋</button>
+          <button class="cnt-btn big" onclick="adjustBonus('noble',5)">＋5</button>
+        </div>
+        <span class="bonus-note" id="note-noble"></span>
+      </div>
+    </div>
+
+    <button class="search-btn full" onclick="doTyrantSearch()">育成血統ランキングを表示</button>
+    <div id="results" style="margin-top:20px;"></div>
+  </div>
+</div>
+
+<footer>
+  LINEモンスターファーム徹底攻略 ／ 非公式ファンサイト
+</footer>
+
+<script src="data.js"></script>
+<script>
+  const slotIds = ['sel_f','sel_ff','sel_fm','sel_m','sel_mf','sel_mm'];
+
+  MONSTER_NAMES.forEach((name, i) => {
+    slotIds.forEach(id => {
+      const s = document.getElementById(id);
+      const o = document.createElement('option');
+      o.value = i; o.textContent = name;
+      s.appendChild(o);
+    });
+  });
+
+  const bonusState = { s3: 0, s2: 0, noble: 0 };
+  const bonusMax = { s3: 20, s2: 20, noble: 36 };
+
+  function adjustBonus(key, delta) {
+    bonusState[key] = Math.max(0, Math.min(bonusMax[key], bonusState[key] + delta));
+    document.getElementById('val-' + key).textContent = bonusState[key];
+    const noteEl = document.getElementById('note-' + key);
+    if (key === 's3') noteEl.textContent = bonusState.s3 * 12.5 > 0 ? `+${bonusState.s3 * 12.5}` : '';
+    else if (key === 's2') noteEl.textContent = bonusState.s2 * 5 > 0 ? `+${bonusState.s2 * 5}` : '';
+    else if (key === 'noble') {
+      const v = bonusState.noble > 0 ? (DEFAULT_NOBLE_DATA[bonusState.noble] || 0) : 0;
+      noteEl.textContent = v > 0 ? `+${v}` : '';
+    }
+  }
+
+  function getBonus() {
+    const nobleVal = bonusState.noble > 0 ? (DEFAULT_NOBLE_DATA[bonusState.noble] || 0) : 0;
+    return bonusState.s3 * 12.5 + bonusState.s2 * 5 + nobleVal;
+  }
+
+  function highlightFixed(sel) { sel.classList.toggle('fixed', sel.value !== ''); }
+
+  function resetSlots() {
+    slotIds.forEach(id => { const s = document.getElementById(id); s.value = ''; s.classList.remove('fixed'); });
+  }
+
+  function getComb(child, parent) {
+    if (child === null || parent === null || child < 0 || parent < 0) return 0;
+    return (COMPATIBILITY_MATRIX[child] && COMPATIBILITY_MATRIX[child][parent]) || 0;
+  }
+
+  function getSymbol(score) {
+    if (score >= 660) return '👑';
+    if (score >= 614) return '☆';
+    if (score >= 490) return '◎';
+    if (score >= 374) return '○';
+    if (score >= 255) return '△';
+    return '×';
+  }
+
+  function doTyrantSearch() {
+    const resultsEl = document.getElementById('results');
+    const vals = {};
+    for (const name of ['f','ff','fm','m','mf','mm']) {
+      const v = document.getElementById('sel_' + name).value;
+      if (v === '') { resultsEl.innerHTML = '<div class="no-result">全枠を選択してください</div>'; return; }
+      vals[name] = parseInt(v);
+    }
+    const { f, ff, fm, m, mf, mm } = vals;
+    const bonus = getBonus();
+    const parentComb = getComb(f, m);
+
+    const results = MONSTER_NAMES.map((name, childId) => {
+      const pScore = getComb(childId, f) + Math.min(getComb(f, ff), getComb(childId, ff)) + Math.min(getComb(f, fm), getComb(childId, fm));
+      const mScore = getComb(childId, m) + Math.min(getComb(m, mf), getComb(childId, mf)) + Math.min(getComb(m, mm), getComb(childId, mm));
+      return { name, score: pScore + mScore + parentComb + 224 + bonus };
+    });
+    results.sort((a, b) => b.score - a.score);
+
+    const bonusText = bonus > 0 ? `　ボーナス+${bonus}込み` : '';
+    let html = `<div class="result-label">育成血統ランキング（全33血統）${bonusText}</div><div class="result-list">`;
+    results.forEach((item, idx) => {
+      const rank = idx + 1;
+      const rankClass = rank===1?'r1':rank===2?'r2':rank===3?'r3':'';
+      const score = Math.round(item.score * 10) / 10;
+      html += `<div class="result-row flat">
+        <span class="result-rank ${rankClass}">${rank}位</span>
+        <span class="result-name">${item.name}</span>
+        <span class="result-score">${score}</span>
+        <span class="result-symbol">${getSymbol(score)}</span>
+      </div>`;
+    });
+    html += '</div>';
+    resultsEl.innerHTML = html;
+  }
+</script>
+
+</body>
+</html>

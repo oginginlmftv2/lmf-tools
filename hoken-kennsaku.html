@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>もっと相性検索 | LMF相性検索ツール</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="logo">LMF <span>相性検索ツール</span></a>
+    <nav>
+      <a href="aisyoukennsaku.html">初心者</a>
+      <a href="hoken-kennsaku.html">もっと</a>
+      <a href="tyrant-kennsaku.html">タイラント</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+    <a href="aisyoukennsaku.html" style="padding:7px 14px;background:#fff;color:#f0a500;border:1.5px solid #f0a500;border-radius:20px;font-size:13px;font-weight:bold;text-decoration:none;">🔍 初心者相性検索</a>
+    <span style="padding:7px 14px;background:#f0a500;color:#fff;border-radius:20px;font-size:13px;font-weight:bold;">🧩 もっと相性検索</span>
+    <a href="tyrant-kennsaku.html" style="padding:7px 14px;background:#fff;color:#f0a500;border:1.5px solid #f0a500;border-radius:20px;font-size:13px;font-weight:bold;text-decoration:none;">👑 タイラントツール</a>
+  </div>
+  <h1 class="page-title">🧩 もっと相性検索</h1>
+
+  <div class="section">
+    <div class="section-title">育成血統を選択（必須）</div>
+    <div class="search-area">
+      <select id="childSelect" class="child-select">
+        <option value="">血統を選択してください</option>
+      </select>
+    </div>
+
+    <div class="note-box">
+      固定枠に血統を指定すると、その枠を固定して残りを最適探索します。空欄は全血統から探索。上位10組を表示。
+    </div>
+
+    <div class="section-title" style="margin-bottom:8px;">
+      固定枠（任意）
+      <button class="reset-btn" onclick="resetSlots()">リセット</button>
+    </div>
+
+    <div class="parent-row-label">父親側</div>
+    <div class="fixed-grid">
+      <div>
+        <div class="fixed-col-label">父</div>
+        <select id="sel_f" class="slot-select" onchange="highlightFixed(this)"><option value="">指定なし</option></select>
+      </div>
+      <div>
+        <div class="fixed-col-label">父祖父</div>
+        <select id="sel_ff" class="slot-select" onchange="highlightFixed(this)"><option value="">指定なし</option></select>
+      </div>
+      <div>
+        <div class="fixed-col-label">父祖母</div>
+        <select id="sel_fm" class="slot-select" onchange="highlightFixed(this)"><option value="">指定なし</option></select>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin:8px 0;">
+      <button onclick="swapParents()" style="padding:5px 18px;background:#fff;border:1.5px solid #ddd;border-radius:20px;font-size:13px;color:#888;cursor:pointer;" onmouseover="this.style.borderColor='#f0a500';this.style.color='#f0a500';" onmouseout="this.style.borderColor='#ddd';this.style.color='#888';">⇅ 父母入れ替え</button>
+    </div>
+
+    <div class="parent-row-label">母親側</div>
+    <div class="fixed-grid">
+      <div>
+        <div class="fixed-col-label">母</div>
+        <select id="sel_m" class="slot-select" onchange="highlightFixed(this)"><option value="">指定なし</option></select>
+      </div>
+      <div>
+        <div class="fixed-col-label">母祖父</div>
+        <select id="sel_mf" class="slot-select" onchange="highlightFixed(this)"><option value="">指定なし</option></select>
+      </div>
+      <div>
+        <div class="fixed-col-label">母祖母</div>
+        <select id="sel_mm" class="slot-select" onchange="highlightFixed(this)"><option value="">指定なし</option></select>
+      </div>
+    </div>
+
+    <div class="bonus-section">
+      <div class="section-title" style="margin-bottom:10px;">共通秘伝・加算値（任意）</div>
+      <div class="bonus-row">
+        <span class="bonus-label">共通秘伝III<span class="bonus-note">×12.5</span></span>
+        <div class="bonus-counter">
+          <button class="cnt-btn big" onclick="adjustBonus('s3',-5)">−5</button>
+          <button class="cnt-btn" onclick="adjustBonus('s3',-1)">−</button>
+          <span class="cnt-val" id="val-s3">0</span>
+          <button class="cnt-btn" onclick="adjustBonus('s3',1)">＋</button>
+          <button class="cnt-btn big" onclick="adjustBonus('s3',5)">＋5</button>
+        </div>
+        <span class="bonus-note" id="note-s3"></span>
+      </div>
+      <div class="bonus-row">
+        <span class="bonus-label">共通秘伝II<span class="bonus-note">×5</span></span>
+        <div class="bonus-counter">
+          <button class="cnt-btn big" onclick="adjustBonus('s2',-5)">−5</button>
+          <button class="cnt-btn" onclick="adjustBonus('s2',-1)">−</button>
+          <span class="cnt-val" id="val-s2">0</span>
+          <button class="cnt-btn" onclick="adjustBonus('s2',1)">＋</button>
+          <button class="cnt-btn big" onclick="adjustBonus('s2',5)">＋5</button>
+        </div>
+        <span class="bonus-note" id="note-s2"></span>
+      </div>
+      <div class="bonus-row">
+        <span class="bonus-label">ノーブル星数<span class="bonus-note">(★0〜36)</span></span>
+        <div class="bonus-counter">
+          <button class="cnt-btn big" onclick="adjustBonus('noble',-5)">−5</button>
+          <button class="cnt-btn" onclick="adjustBonus('noble',-1)">−</button>
+          <span class="cnt-val" id="val-noble">0</span>
+          <button class="cnt-btn" onclick="adjustBonus('noble',1)">＋</button>
+          <button class="cnt-btn big" onclick="adjustBonus('noble',5)">＋5</button>
+        </div>
+        <span class="bonus-note" id="note-noble"></span>
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <button class="search-btn" onclick="doHokenSearch()">もっと相性検索</button>
+    </div>
+    <div id="results" style="margin-top:20px;"></div>
+  </div>
+</div>
+
+<footer>
+  LINEモンスターファーム徹底攻略 ／ 非公式ファンサイト
+</footer>
+
+<script src="data.js"></script>
+<script>
+  const childSel = document.getElementById('childSelect');
+  const slotIds = ['sel_f','sel_ff','sel_fm','sel_m','sel_mf','sel_mm'];
+
+  MONSTER_NAMES.forEach((name, i) => {
+    const opt = document.createElement('option');
+    opt.value = i; opt.textContent = name;
+    childSel.appendChild(opt);
+    slotIds.forEach(id => {
+      const s = document.getElementById(id);
+      const o = document.createElement('option');
+      o.value = i; o.textContent = name;
+      s.appendChild(o);
+    });
+  });
+
+  const params = new URLSearchParams(location.search);
+  if (params.has('child')) childSel.value = params.get('child');
+
+  const bonusState = { s3: 0, s2: 0, noble: 0 };
+  const bonusMax = { s3: 20, s2: 20, noble: 36 };
+
+  function adjustBonus(key, delta) {
+    bonusState[key] = Math.max(0, Math.min(bonusMax[key], bonusState[key] + delta));
+    document.getElementById('val-' + key).textContent = bonusState[key];
+    const noteEl = document.getElementById('note-' + key);
+    if (key === 's3') noteEl.textContent = bonusState.s3 * 12.5 > 0 ? `+${bonusState.s3 * 12.5}` : '';
+    else if (key === 's2') noteEl.textContent = bonusState.s2 * 5 > 0 ? `+${bonusState.s2 * 5}` : '';
+    else if (key === 'noble') {
+      const v = bonusState.noble > 0 ? (DEFAULT_NOBLE_DATA[bonusState.noble] || 0) : 0;
+      noteEl.textContent = v > 0 ? `+${v}` : '';
+    }
+  }
+
+  function getBonus() {
+    const nobleVal = bonusState.noble > 0 ? (DEFAULT_NOBLE_DATA[bonusState.noble] || 0) : 0;
+    return bonusState.s3 * 12.5 + bonusState.s2 * 5 + nobleVal;
+  }
+
+  function highlightFixed(sel) {
+    sel.classList.toggle('fixed', sel.value !== '');
+  }
+
+  function swapParents() {
+    [['sel_f','sel_m'],['sel_ff','sel_mf'],['sel_fm','sel_mm']].forEach(([a,b]) => {
+      const sa = document.getElementById(a), sb = document.getElementById(b);
+      const tmp = sa.value; sa.value = sb.value; sb.value = tmp;
+      highlightFixed(sa); highlightFixed(sb);
+    });
+  }
+
+  function resetSlots() {
+    slotIds.forEach(id => { const s = document.getElementById(id); s.value = ''; s.classList.remove('fixed'); });
+  }
+
+  function getComb(a, b) {
+    if (a === null || b === null || a < 0 || b < 0) return 0;
+    return (COMPATIBILITY_MATRIX[a] && COMPATIBILITY_MATRIX[a][b]) || 0;
+  }
+
+  function getSymbol(score) {
+    if (score >= 660) return '👑';
+    if (score >= 614) return '☆';
+    if (score >= 490) return '◎';
+    if (score >= 374) return '○';
+    if (score >= 255) return '△';
+    return '×';
+  }
+
+  function doHokenSearch() {
+    const resultsEl = document.getElementById('results');
+    if (childSel.value === '') { resultsEl.innerHTML = '<div class="no-result">血統を選択してください</div>'; return; }
+    const childId = parseInt(childSel.value);
+    const slots = {
+      f:  document.getElementById('sel_f').value  !== '' ? parseInt(document.getElementById('sel_f').value)  : null,
+      ff: document.getElementById('sel_ff').value !== '' ? parseInt(document.getElementById('sel_ff').value) : null,
+      fm: document.getElementById('sel_fm').value !== '' ? parseInt(document.getElementById('sel_fm').value) : null,
+      m:  document.getElementById('sel_m').value  !== '' ? parseInt(document.getElementById('sel_m').value)  : null,
+      mf: document.getElementById('sel_mf').value !== '' ? parseInt(document.getElementById('sel_mf').value) : null,
+      mm: document.getElementById('sel_mm').value !== '' ? parseInt(document.getElementById('sel_mm').value) : null,
+    };
+    const validMonsters = MONSTER_NAMES.map((_, i) => i);
+    const GP_POOL_SIZE = 5;
+
+    function getBestUnit(isMother) {
+      const p = isMother ? slots.m : slots.f;
+      const gp1 = isMother ? slots.mf : slots.ff;
+      const gp2 = isMother ? slots.mm : slots.fm;
+      const candidates = [];
+      for (const i of (p !== null ? [p] : validMonsters)) {
+        const gp1Cands = (gp1 !== null ? [gp1] : validMonsters).map(g => ({ id: g, score: Math.min(getComb(i,g), getComb(childId,g)) }));
+        gp1Cands.sort((a,b) => b.score - a.score);
+        const topGP1 = gp1Cands.slice(0, GP_POOL_SIZE);
+        const gp2Cands = (gp2 !== null ? [gp2] : validMonsters).map(g => ({ id: g, score: Math.min(getComb(i,g), getComb(childId,g)) }));
+        gp2Cands.sort((a,b) => b.score - a.score);
+        const topGP2 = gp2Cands.slice(0, GP_POOL_SIZE);
+        if (!topGP1.length || !topGP2.length) continue;
+        const base = getComb(childId, i);
+        const tuples = [];
+        for (const g1 of topGP1) for (const g2 of topGP2) tuples.push({ id: i, gp1: g1.id, gp2: g2.id, score: base + g1.score + g2.score });
+        tuples.sort((a,b) => b.score - a.score);
+        candidates.push(...tuples.slice(0, GP_POOL_SIZE));
+      }
+      return candidates;
+    }
+
+    const pUnits = getBestUnit(false);
+    const mUnits = getBestUnit(true);
+    if (!pUnits.length || !mUnits.length) { resultsEl.innerHTML = '<div class="no-result">有効な結果が見つかりませんでした</div>'; return; }
+
+    const allCandidates = [];
+    for (const p of pUnits) for (const m of mUnits) {
+      allCandidates.push({ f: p.id, ff: p.gp1, fm: p.gp2, m: m.id, mf: m.gp1, mm: m.gp2, score: p.score + m.score + getComb(p.id, m.id) + 224 + getBonus() });
+    }
+    allCandidates.sort((a,b) => b.score - a.score);
+
+    const bonus = getBonus();
+    const bonusText = bonus > 0 ? `　ボーナス+${bonus}込み` : '';
+    let html = `<div class="result-label">「${MONSTER_NAMES[childId]}」の相性検索結果（上位10組）${bonusText}</div><div class="result-list">`;
+    allCandidates.slice(0,10).forEach((item, idx) => {
+      const rank = idx + 1;
+      const rankClass = rank===1?'r1':rank===2?'r2':rank===3?'r3':'';
+      const score = Math.round(item.score * 10) / 10;
+      html += `<div class="result-row">
+        <div class="result-row-top"><span class="result-rank ${rankClass}">${rank}位</span><span class="result-score">${score}</span><span class="result-symbol">${getSymbol(score)}</span></div>
+        <div class="result-parents">父: ${MONSTER_NAMES[item.f]}　×　母: ${MONSTER_NAMES[item.m]}</div>
+        <div class="result-gp">
+          <div class="result-gp-item"><span>父祖父:</span>${MONSTER_NAMES[item.ff]}　<span>父祖母:</span>${MONSTER_NAMES[item.fm]}</div>
+          <div class="result-gp-item"><span>母祖父:</span>${MONSTER_NAMES[item.mf]}　<span>母祖母:</span>${MONSTER_NAMES[item.mm]}</div>
+        </div></div>`;
+    });
+    html += '</div>';
+    resultsEl.innerHTML = html;
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>初心者相性検索 | LMF相性検索ツール</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="logo">LMF <span>相性検索ツール</span></a>
+    <nav>
+      <a href="aisyoukennsaku.html">初心者</a>
+      <a href="hoken-kennsaku.html">もっと</a>
+      <a href="tyrant-kennsaku.html">タイラント</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">
+    <span style="padding:7px 14px;background:#f0a500;color:#fff;border-radius:20px;font-size:13px;font-weight:bold;">🔍 初心者相性検索</span>
+    <a id="hoken-tab" href="hoken-kennsaku.html" style="padding:7px 14px;background:#fff;color:#f0a500;border:1.5px solid #f0a500;border-radius:20px;font-size:13px;font-weight:bold;text-decoration:none;">🧩 もっと相性検索</a>
+    <a href="tyrant-kennsaku.html" style="padding:7px 14px;background:#fff;color:#f0a500;border:1.5px solid #f0a500;border-radius:20px;font-size:13px;font-weight:bold;text-decoration:none;">👑 タイラントツール</a>
+  </div>
+  <h1 class="page-title">🔍 初心者相性検索</h1>
+
+  <div class="section">
+    <div class="section-title">育成血統を選択すると最適な秘伝親の組み合わせが表示されます</div>
+
+    <div class="search-area">
+      <select id="childSelect" class="child-select">
+        <option value="">血統を選択してください</option>
+      </select>
+      <button class="search-btn" onclick="doSearch()">検索</button>
+    </div>
+
+    <div class="note-box">
+      親祖父母は全てレアモンで計算。相性値上位20組を表示。◎490～、☆614～、王冠660～<br>
+      育成モンスターは、親祖父母がレアモンであれば血統内は全て同じ相性値になります。(例：スエコを育成したい場合もピクシーを見ればOK)<br>
+      だから秘伝親はレアモンがおすすめ。ノーブルもロードもレアモン扱いだからおすすめ。
+    </div>
+
+    <div id="results"></div>
+  </div>
+</div>
+
+<footer>
+  LINEモンスターファーム徹底攻略 ／ 非公式ファンサイト
+</footer>
+
+<script src="data.js"></script>
+<script>
+  const sel = document.getElementById('childSelect');
+  MONSTER_NAMES.forEach((name, i) => {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = name;
+    sel.appendChild(opt);
+  });
+
+  function getComb(a, b) {
+    if (a === null || b === null || a < 0 || b < 0) return 0;
+    return (COMPATIBILITY_MATRIX[a] && COMPATIBILITY_MATRIX[a][b]) || 0;
+  }
+
+  function getSymbol(score) {
+    if (score >= 660) return '👑';
+    if (score >= 614) return '☆';
+    if (score >= 490) return '◎';
+    if (score >= 374) return '○';
+    if (score >= 255) return '△';
+    return '×';
+  }
+
+  function doSearch() {
+    const val = sel.value;
+    const resultsEl = document.getElementById('results');
+    if (val === '') {
+      resultsEl.innerHTML = '<div class="no-result">血統を選択してください</div>';
+      return;
+    }
+
+    const childId = parseInt(val);
+    const monsters = MONSTER_NAMES.map((_, i) => i);
+    const GP_POOL = 5;
+
+    const parentPool = monsters.map(i => {
+      const gpList = monsters.map(gp => ({
+        id: gp,
+        score: Math.min(getComb(i, gp), getComb(childId, gp))
+      }));
+      gpList.sort((a, b) => b.score - a.score);
+      const topGPs = gpList.slice(0, GP_POOL);
+      const tuples = [];
+      for (const g1 of topGPs) {
+        for (const g2 of topGPs) {
+          tuples.push({ gp1: g1.id, gp2: g2.id, score: g1.score + g2.score });
+        }
+      }
+      tuples.sort((a, b) => b.score - a.score);
+      return { id: i, baseScore: getComb(childId, i), tuples: tuples.slice(0, GP_POOL) };
+    });
+
+    const allCandidates = [];
+    for (const p of parentPool) {
+      for (const m of parentPool) {
+        if (p.id === m.id) continue;
+        const baseTotal = p.baseScore + m.baseScore + getComb(p.id, m.id) + 224;
+        for (const t1 of p.tuples) {
+          for (const t2 of m.tuples) {
+            allCandidates.push({
+              f: p.id, ff: t1.gp1, fm: t1.gp2,
+              m: m.id, mf: t2.gp1, mm: t2.gp2,
+              score: baseTotal + t1.score + t2.score
+            });
+          }
+        }
+      }
+    }
+    allCandidates.sort((a, b) => b.score - a.score);
+
+    const seen = new Set();
+    const top20 = [];
+    for (const c of allCandidates) {
+      const key = `${c.f}_${c.m}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        top20.push(c);
+        if (top20.length >= 20) break;
+      }
+    }
+
+    const childName = MONSTER_NAMES[childId];
+    let html = `<div class="result-label">「${childName}」の相性ランキング（上位20組）</div><div class="result-list">`;
+    top20.forEach((item, idx) => {
+      const rank = idx + 1;
+      const rankClass = rank === 1 ? 'r1' : rank === 2 ? 'r2' : rank === 3 ? 'r3' : '';
+      const score = Math.round(item.score * 10) / 10;
+      const symbol = getSymbol(score);
+      html += `
+        <div class="result-row">
+          <div class="result-row-top">
+            <span class="result-rank ${rankClass}">${rank}位</span>
+            <span class="result-score">${score}</span>
+            <span class="result-symbol">${symbol}</span>
+          </div>
+          <div class="result-parents">父: ${MONSTER_NAMES[item.f]}　×　母: ${MONSTER_NAMES[item.m]}</div>
+          <div class="result-gp">
+            <div class="result-gp-item"><span>父祖父:</span>${MONSTER_NAMES[item.ff]}　<span>父祖母:</span>${MONSTER_NAMES[item.fm]}</div>
+            <div class="result-gp-item"><span>母祖父:</span>${MONSTER_NAMES[item.mf]}　<span>母祖母:</span>${MONSTER_NAMES[item.mm]}</div>
+          </div>
+        </div>`;
+    });
+    html += '</div>';
+    resultsEl.innerHTML = html;
+    document.getElementById('hoken-tab').href = `hoken-kennsaku.html?child=${childId}`;
+  }
+</script>
+
+</body>
+</html>
