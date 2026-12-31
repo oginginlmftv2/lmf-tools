@@ -29,6 +29,8 @@
     <a href="tyrant-kennsaku.html" style="padding:7px 14px;background:#fff;color:#f0a500;border:1.5px solid #f0a500;border-radius:20px;font-size:13px;font-weight:bold;text-decoration:none;">👑 タイラントツール</a>
   </div>
   <h1 class="page-title">🧩 もっと相性検索</h1>
+  <!-- OSHIRASE:AISHO-2026-12 記事ができたら外す -->
+  <p style="font-size:13px;line-height:1.7;margin:0 0 14px;">📢 相性値・秘伝の加点・記号の境目を見直しました。<a href="https://line-monster-farm-tetteikouryaku.com/ikusei/aisho.html" target="_blank" rel="noopener" style="font-weight:bold;color:#b36b00;">変更点を見る</a></p>
 
   <div class="section">
     <div class="section-title">育成血統を選択（必須）</div>
@@ -39,7 +41,9 @@
     </div>
 
     <div class="note-box">
-      固定枠に血統を指定すると、その枠を固定して残りを最適探索します。空欄は全血統から探索。上位10組を表示。
+      固定枠に血統を指定すると、その枠を固定して残りを最適探索します。空欄は全血統から探索。上位10組を表示。<br>
+      親・祖父母の副血統は全てレアモン（ノーブル・ロードも同じ）として計算。父が1体目、母が2体目です。入れ替えると相性値が変わることがあります。<br>
+      ○378～、◎487～、☆587～、王冠626～。相性値は実機の相性記号から決めた値のため、実際とは多少のブレがあります。
     </div>
 
     <div class="section-title" style="margin-bottom:8px;">
@@ -86,7 +90,7 @@
     <div class="bonus-section">
       <div class="section-title" style="margin-bottom:10px;">共通秘伝・加算値（任意）</div>
       <div class="bonus-row">
-        <span class="bonus-label">共通秘伝III<span class="bonus-note">×12.5</span></span>
+        <span class="bonus-label">共通秘伝III<span class="bonus-note">×10</span></span>
         <div class="bonus-counter">
           <button class="cnt-btn big" onclick="adjustBonus('s3',-5)">−5</button>
           <button class="cnt-btn" onclick="adjustBonus('s3',-1)">−</button>
@@ -97,7 +101,7 @@
         <span class="bonus-note" id="note-s3"></span>
       </div>
       <div class="bonus-row">
-        <span class="bonus-label">共通秘伝II<span class="bonus-note">×5</span></span>
+        <span class="bonus-label">共通秘伝II<span class="bonus-note">×4</span></span>
         <div class="bonus-counter">
           <button class="cnt-btn big" onclick="adjustBonus('s2',-5)">−5</button>
           <button class="cnt-btn" onclick="adjustBonus('s2',-1)">−</button>
@@ -158,8 +162,8 @@
     bonusState[key] = Math.max(0, Math.min(bonusMax[key], bonusState[key] + delta));
     document.getElementById('val-' + key).textContent = bonusState[key];
     const noteEl = document.getElementById('note-' + key);
-    if (key === 's3') noteEl.textContent = bonusState.s3 * 12.5 > 0 ? `+${bonusState.s3 * 12.5}` : '';
-    else if (key === 's2') noteEl.textContent = bonusState.s2 * 5 > 0 ? `+${bonusState.s2 * 5}` : '';
+    if (key === 's3') noteEl.textContent = bonusState.s3 * 10 > 0 ? `+${bonusState.s3 * 10}` : '';
+    else if (key === 's2') noteEl.textContent = bonusState.s2 * 4 > 0 ? `+${bonusState.s2 * 4}` : '';
     else if (key === 'noble') {
       const v = bonusState.noble > 0 ? (DEFAULT_NOBLE_DATA[bonusState.noble] || 0) : 0;
       noteEl.textContent = v > 0 ? `+${v}` : '';
@@ -168,7 +172,7 @@
 
   function getBonus() {
     const nobleVal = bonusState.noble > 0 ? (DEFAULT_NOBLE_DATA[bonusState.noble] || 0) : 0;
-    return bonusState.s3 * 12.5 + bonusState.s2 * 5 + nobleVal;
+    return bonusState.s3 * 10 + bonusState.s2 * 4 + nobleVal;
   }
 
   function highlightFixed(sel) {
@@ -193,10 +197,10 @@
   }
 
   function getSymbol(score) {
-    if (score >= 660) return '👑';
-    if (score >= 614) return '☆';
-    if (score >= 490) return '◎';
-    if (score >= 374) return '○';
+    if (score >= 626) return '👑';
+    if (score >= 587) return '☆';
+    if (score >= 487) return '◎';
+    if (score >= 378) return '○';
     if (score >= 255) return '△';
     return '×';
   }
