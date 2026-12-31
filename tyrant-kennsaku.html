@@ -32,7 +32,9 @@
 
   <div class="section">
     <div class="note-box">
-      親・祖父母6枠の血統を指定すると、育成におすすめの子血統ランキングを表示します。親構成が決まっているときに活用してください。
+      親・祖父母6枠の血統を指定すると、育成におすすめの子血統ランキングを表示します。親構成が決まっているときに活用してください。<br>
+      親・祖父母の副血統は全てレアモン（ノーブル・ロードも同じ）として計算。父が1体目、母が2体目です。入れ替えると相性値が変わることがあります。<br>
+      ○378～、◎487～、☆587～、王冠626～。相性値は実機の相性記号から決めた値のため、実際とは多少のブレがあります。
     </div>
 
     <div class="section-title" style="margin-bottom:8px;">
@@ -75,7 +77,7 @@
     <div class="bonus-section">
       <div class="section-title" style="margin-bottom:10px;">共通秘伝・加算値（任意）</div>
       <div class="bonus-row">
-        <span class="bonus-label">共通秘伝III<span class="bonus-note">×12.5</span></span>
+        <span class="bonus-label">共通秘伝III<span class="bonus-note">×10</span></span>
         <div class="bonus-counter">
           <button class="cnt-btn big" onclick="adjustBonus('s3',-5)">−5</button>
           <button class="cnt-btn" onclick="adjustBonus('s3',-1)">−</button>
@@ -86,7 +88,7 @@
         <span class="bonus-note" id="note-s3"></span>
       </div>
       <div class="bonus-row">
-        <span class="bonus-label">共通秘伝II<span class="bonus-note">×5</span></span>
+        <span class="bonus-label">共通秘伝II<span class="bonus-note">×4</span></span>
         <div class="bonus-counter">
           <button class="cnt-btn big" onclick="adjustBonus('s2',-5)">−5</button>
           <button class="cnt-btn" onclick="adjustBonus('s2',-1)">−</button>
@@ -138,8 +140,8 @@
     bonusState[key] = Math.max(0, Math.min(bonusMax[key], bonusState[key] + delta));
     document.getElementById('val-' + key).textContent = bonusState[key];
     const noteEl = document.getElementById('note-' + key);
-    if (key === 's3') noteEl.textContent = bonusState.s3 * 12.5 > 0 ? `+${bonusState.s3 * 12.5}` : '';
-    else if (key === 's2') noteEl.textContent = bonusState.s2 * 5 > 0 ? `+${bonusState.s2 * 5}` : '';
+    if (key === 's3') noteEl.textContent = bonusState.s3 * 10 > 0 ? `+${bonusState.s3 * 10}` : '';
+    else if (key === 's2') noteEl.textContent = bonusState.s2 * 4 > 0 ? `+${bonusState.s2 * 4}` : '';
     else if (key === 'noble') {
       const v = bonusState.noble > 0 ? (DEFAULT_NOBLE_DATA[bonusState.noble] || 0) : 0;
       noteEl.textContent = v > 0 ? `+${v}` : '';
@@ -148,7 +150,7 @@
 
   function getBonus() {
     const nobleVal = bonusState.noble > 0 ? (DEFAULT_NOBLE_DATA[bonusState.noble] || 0) : 0;
-    return bonusState.s3 * 12.5 + bonusState.s2 * 5 + nobleVal;
+    return bonusState.s3 * 10 + bonusState.s2 * 4 + nobleVal;
   }
 
   function highlightFixed(sel) { sel.classList.toggle('fixed', sel.value !== ''); }
@@ -163,10 +165,10 @@
   }
 
   function getSymbol(score) {
-    if (score >= 660) return '👑';
-    if (score >= 614) return '☆';
-    if (score >= 490) return '◎';
-    if (score >= 374) return '○';
+    if (score >= 626) return '👑';
+    if (score >= 587) return '☆';
+    if (score >= 487) return '◎';
+    if (score >= 378) return '○';
     if (score >= 255) return '△';
     return '×';
   }
@@ -191,7 +193,7 @@
     results.sort((a, b) => b.score - a.score);
 
     const bonusText = bonus > 0 ? `　ボーナス+${bonus}込み` : '';
-    let html = `<div class="result-label">育成血統ランキング（全33血統）${bonusText}</div><div class="result-list">`;
+    let html = `<div class="result-label">育成血統ランキング（全${MONSTER_NAMES.length}血統）${bonusText}</div><div class="result-list">`;
     results.forEach((item, idx) => {
       const rank = idx + 1;
       const rankClass = rank===1?'r1':rank===2?'r2':rank===3?'r3':'';
